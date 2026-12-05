@@ -11,3 +11,6 @@ __pycache__/
 # IDE files
 .vscode/
 .idea/
+
+# Jenkins backup
+jenkins_home_backup.tar.gz

@@ -30,11 +30,35 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh '''
-                    docker build -t nexora-app:latest -f docker/Dockerfile .
+                    docker build \
+                    -t nexora-app:latest \
+                    -t arbaz186/nexora-app:latest \
+                    -f docker/Dockerfile .
                 '''
             }
         }
 
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                        -u "$DOCKERHUB_USER" --password-stdin
+
+                        docker push arbaz186/nexora-app:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
